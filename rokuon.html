@@ -1,0 +1,307 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<!-- 外への通信をすべて禁止する（connect-src などを許さない）。録音した声は、このページからどこにも送られない -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self'; media-src blob:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>スピーチの録音</title>
+<link rel="icon" type="image/png" sizes="32x32" href="icon-32.png">
+<style>
+:root{
+  --bg:#E9EEF1; --paper:#FFFFFF; --ink:#1F2A44; --muted:#5C6A80; --line:#D3DBE3;
+  --go:#2F7D5B; --go-press:#246448; --stop:#C2412D; --stop-press:#A13322; --accent:#2B5C8A; --warn:#FBF0D2;
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --bg:#121821; --paper:#1B2430; --ink:#E4E9F0; --muted:#98A5B8; --line:#2C3847;
+    --go:#2F7D5B; --go-press:#246448; --stop:#D65A45; --stop-press:#A84332; --accent:#7FB0E0; --warn:#3D3519; color-scheme:dark;
+  }
+}
+*,*::before,*::after{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);line-height:1.7;touch-action:manipulation;-webkit-text-size-adjust:100%;
+  font-family:"Hiragino Sans","Yu Gothic","Noto Sans JP",system-ui,sans-serif;
+  padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:10px 20px;background:var(--paper);border-bottom:1px solid var(--line)}
+h1{margin:0;font-size:1.05rem}
+#who{font-weight:700}
+main{max-width:560px;margin:0 auto;padding:clamp(16px,4vw,36px) 16px 40px}
+h2{margin:0 0 4px;font-size:1.25rem;outline:none}
+p{margin:0 0 12px}
+.note{font-size:.88rem;color:var(--muted)}
+.topic{margin:0 0 20px;padding-left:14px;border-left:4px solid var(--accent);font:600 1.2rem/1.5 Georgia,serif}
+.center{text-align:center}
+.fields{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:14px 0 26px}
+label{font-weight:700;font-size:.9rem}
+select{display:block;font:inherit;font-weight:400;font-size:1rem;width:100%;margin-top:4px;padding:10px 12px;border:1px solid var(--line);border-radius:6px;background:var(--paper);color:var(--ink)}
+button{font:inherit;cursor:pointer}
+button:focus-visible,select:focus-visible,audio:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+
+/* 丸い録音ボタン。まわりの線が1分かけて一周する */
+#dial{position:relative;width:236px;height:236px;margin:22px auto 14px}
+#dial svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}
+#dial circle{fill:none;stroke-width:8}
+#track{stroke:var(--line)}
+#ring{stroke:var(--stop);stroke-dasharray:691.2;stroke-dashoffset:691.2}
+#rec{position:absolute;inset:22px;border:0;border-radius:50%;background:var(--stop);color:#fff;font-weight:700;font-size:1.3rem;line-height:1.35}
+#rec:active{background:var(--stop-press)}
+#rec:disabled{cursor:default}
+#rec b{display:block;font-size:3.6rem;line-height:1.1;font-variant-numeric:tabular-nums}
+#meter{width:200px;height:8px;margin:0 auto 8px;border-radius:4px;background:var(--line);overflow:hidden}
+#level{height:100%;background:var(--go);transform:scaleX(0);transform-origin:left}
+
+.msg{background:var(--warn);border-radius:6px;padding:12px 14px;margin:0 0 16px}
+.main,.sub{display:block;width:100%;border-radius:6px;font-weight:700;padding:13px 18px;margin-top:12px}
+.main{border:0;background:var(--go);color:#fff;font-size:1.05rem}
+.main:active{background:var(--go-press)}
+.sub{border:1px solid var(--line);background:var(--paper);color:var(--ink)}
+.sub:disabled{opacity:.5;cursor:not-allowed}
+audio{display:block;width:100%;margin:14px 0 18px}
+.file{overflow-wrap:anywhere;font-weight:700}
+.after{margin-top:14px}
+.foot{margin-top:30px;padding-top:14px;border-top:1px solid var(--line)}
+</style>
+</head>
+<body>
+<header><h1>スピーチの録音</h1><span id="who"></span></header>
+<main>
+  <p class="topic" id="topic" lang="en" hidden></p>
+  <div class="msg" id="msg" role="alert" hidden></div>
+
+  <!-- 録音する前・録音中 -->
+  <section id="vRec">
+    <div id="pick" hidden>
+      <h2>クラスと番号を選ぶ</h2>
+      <div class="fields">
+        <label>年<select id="fy"></select></label>
+        <label>組<select id="fc"></select></label>
+        <label>番号<select id="fn"></select></label>
+      </div>
+    </div>
+    <div class="center">
+      <h2 id="head">1分間、英語で話そう</h2>
+      <p class="note" id="lead">押すと、3つ数えてから録音が始まります。1分たつと自動で止まります。</p>
+      <div id="dial">
+        <svg viewBox="0 0 236 236" aria-hidden="true"><circle id="track" cx="118" cy="118" r="110"/><circle id="ring" cx="118" cy="118" r="110"/></svg>
+        <button id="rec" type="button">録音する</button>
+      </div>
+      <div id="live" hidden>
+        <div id="meter" aria-hidden="true"><div id="level"></div></div>
+        <p class="note">話すと、緑の線が動きます</p>
+        <button class="sub" id="stop" type="button">ここで終わる</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 録音したあと -->
+  <section id="vDone" hidden>
+    <h2 id="doneHead" tabindex="-1">録音できました</h2>
+    <p id="doneLen"></p>
+    <audio id="play" controls></audio>
+    <p class="note">ファイルの名前</p>
+    <p class="file" id="fname"></p>
+    <button class="main" id="save" type="button">この端末に保存する</button>
+    <button class="sub" id="share" type="button" hidden>共有メニューから保存する</button>
+    <p class="note after" id="where" role="status" hidden></p>
+    <button class="sub" id="submit" type="button" disabled>Teamsを開いて提出する</button>
+    <button class="sub" id="again" type="button">録音しなおす</button>
+  </section>
+
+  <p class="note foot">録音した声は、この端末の中だけにあります。このページからどこかに送られることはありません。</p>
+</main>
+<script>
+(function(){
+  'use strict';
+  var SEC = 60;                 // 録音の長さ（秒）
+  var RING = 691.2;             // 丸い線の長さ（2×π×110）
+  var $ = function(id){ return document.getElementById(id); };
+
+  /* アプリから受け取るもの。URLの # の後ろに付ける（# の後ろは、ページの置き場所にも送られない）
+     例：rokuon.html#id=2610112&c=1-1&n=3&t=2026-3学期&topic=…&url=（Teamsの課題のURL） */
+  var q = new URLSearchParams(location.hash.slice(1));
+  var clean = function(s){ return String(s || '').replace(/[^0-9A-Za-z\u3040-\u30ff\u4e00-\u9fff-]/g, ''); };
+  var me = { id: clean(q.get('id')), c: clean(q.get('c')), n: clean(q.get('n')) };
+  var term = clean(q.get('t')) || nowTerm();
+  var known = !!(me.c && me.n);
+
+  /* 提出先は Microsoft のページだけ。ほかのURLが付いていたら使わない */
+  var HOSTS = ['teams.microsoft.com', 'teams.cloud.microsoft', 'forms.office.com', 'forms.cloud.microsoft'];
+  var goUrl = 'https://teams.microsoft.com/';
+  try {
+    var u = new URL(q.get('url'));
+    if (u.protocol === 'https:' && HOSTS.indexOf(u.hostname) >= 0) goUrl = u.href;
+  } catch (e) {}
+
+  function nowTerm(){           // 年度は4月始まり。4〜8月＝1学期、9〜12月＝2学期、1〜3月＝3学期
+    var d = new Date(), m = d.getMonth() + 1;
+    return (m < 4 ? d.getFullYear() - 1 : d.getFullYear()) + '-' + (m < 4 ? 3 : m < 9 ? 1 : 2) + '学期';
+  }
+  function fill(sel, max){
+    sel.add(new Option('－', ''));
+    for (var i = 1; i <= max; i++) sel.add(new Option(i, i));
+  }
+  if (known) {
+    $('who').textContent = me.c.replace('-', '年') + '組 ' + Number(me.n) + '番';
+  } else {
+    fill($('fy'), 3); fill($('fc'), 3); fill($('fn'), 45);
+    $('pick').hidden = false;
+  }
+  if (q.get('topic')) { $('topic').textContent = q.get('topic'); $('topic').hidden = false; }
+
+  function readMe(){
+    if (known) return true;
+    if (!$('fy').value || !$('fc').value || !$('fn').value) return false;
+    me.c = $('fy').value + '-' + $('fc').value;
+    me.n = $('fn').value;
+    return true;
+  }
+  function baseName(){
+    return [me.id, me.c, ('0' + me.n).slice(-2), term].filter(Boolean).join('_');
+  }
+  function say(t){ $('msg').textContent = t || ''; $('msg').hidden = !t; }
+
+  /* MP4 で録音する。MP4 を使えない古いブラウザだけ WebM になる */
+  function pickType(){
+    var list = ['audio/mp4;codecs=mp4a.40.2', 'audio/mp4', 'audio/mp4;codecs=opus', 'audio/webm;codecs=opus', 'audio/webm'];
+    for (var i = 0; i < list.length; i++) if (MediaRecorder.isTypeSupported(list[i])) return list[i];
+    return '';
+  }
+
+  var stream = null, ctx = null, meter = null, rec = null, timer = 0, raf = 0;
+  var t0 = 0, peak = 0, left = false, blob = null, url = '', name = '', saved = true;
+
+  function idle(){              // 録音する前の画面に戻す
+    clearTimeout(timer); cancelAnimationFrame(raf);
+    if (stream) stream.getTracks().forEach(function(t){ t.stop(); });
+    if (ctx) ctx.close();
+    stream = ctx = meter = rec = null;
+    $('rec').disabled = false; $('rec').textContent = '録音する';
+    $('head').textContent = '1分間、英語で話そう';
+    $('lead').hidden = false; $('live').hidden = true;
+    $('ring').style.strokeDashoffset = RING;
+    $('level').style.transform = 'scaleX(0)';
+    ['fy', 'fc', 'fn'].forEach(function(i){ $(i).disabled = false; });
+  }
+
+  $('rec').onclick = async function(){
+    say('');
+    if (!readMe()) { say('先に、年・組・番号を選んでください。'); return; }
+    if (!navigator.mediaDevices || !window.MediaRecorder) {
+      say('このブラウザでは録音できません。iPadはSafari、パソコンはChromeかEdgeで開いてください。'); return;
+    }
+    $('rec').disabled = true;
+    ['fy', 'fc', 'fn'].forEach(function(i){ $(i).disabled = true; });
+    $('rec').textContent = 'マイクの準備中';
+    try {
+      ctx = new (window.AudioContext || window.webkitAudioContext)();   // iPadでは、押した直後に作らないと動かない
+      ctx.resume();
+      stream = await navigator.mediaDevices.getUserMedia({ audio: { channelCount: 1, echoCancellation: false, noiseSuppression: true, autoGainControl: true } });
+      meter = ctx.createAnalyser(); meter.fftSize = 1024;
+      ctx.createMediaStreamSource(stream).connect(meter);
+    } catch (e) {
+      idle();
+      say(e.name === 'NotAllowedError' ? 'マイクが使えません。ブラウザの設定で、このページのマイクを「許可」にしてから、もう一度押してください。'
+        : e.name === 'NotFoundError' ? 'マイクが見つかりません。マイクがつながっているか確かめてください。'
+        : 'マイクを使えませんでした。ほかのアプリがマイクを使っていたら閉じて、もう一度押してください。');
+      return;
+    }
+    $('lead').hidden = true;
+    $('head').textContent = 'もうすぐ始まります';
+    count(3);
+  };
+
+  function count(n){
+    if (!n) { begin(); return; }
+    $('rec').innerHTML = '<b>' + n + '</b>';
+    timer = setTimeout(function(){ count(n - 1); }, 1000);
+  }
+
+  function begin(){
+    var type = pickType(), parts = [];
+    try {
+      rec = new MediaRecorder(stream, type ? { mimeType: type, audioBitsPerSecond: 64000 } : {});
+      rec.ondataavailable = function(e){ if (e.data.size) parts.push(e.data); };
+      rec.onstop = function(){ finish(parts); };
+      rec.start();
+    } catch (e) { idle(); say('録音を始められませんでした。もう一度押してください。'); return; }
+    stream.getTracks()[0].onended = stop;       // マイクが抜けたとき
+    t0 = performance.now(); peak = 0; left = false;
+    $('head').textContent = '録音中';
+    $('live').hidden = false;
+    timer = setTimeout(stop, SEC * 1000);
+    draw();
+  }
+
+  function draw(){
+    var s = Math.min(SEC, (performance.now() - t0) / 1000), buf = new Uint8Array(meter.fftSize), m = 0;
+    meter.getByteTimeDomainData(buf);
+    for (var i = 0; i < buf.length; i++) m = Math.max(m, Math.abs(buf[i] - 128) / 128);
+    peak = Math.max(peak, m);
+    $('level').style.transform = 'scaleX(' + Math.min(1, m * 2.5) + ')';
+    $('ring').style.strokeDashoffset = RING * (1 - s / SEC);
+    var rest = String(Math.ceil(SEC - s));
+    if ($('rec').dataset.rest !== rest || !$('rec').querySelector('b')) {
+      $('rec').dataset.rest = rest;
+      $('rec').innerHTML = '残り<b>' + rest + '</b>秒';
+    }
+    raf = requestAnimationFrame(draw);
+  }
+  function stop(){ if (rec && rec.state !== 'inactive') rec.stop(); }
+  $('stop').onclick = stop;
+  document.addEventListener('visibilitychange', function(){ if (document.hidden && rec) left = true; });
+
+  function finish(parts){
+    var len = Math.min(SEC, Math.round((performance.now() - t0) / 1000));
+    var type = (rec.mimeType || (parts[0] && parts[0].type) || 'audio/mp4').split(';')[0];
+    var quiet = ctx && ctx.state === 'running' && peak < 0.03;
+    idle();
+    blob = new Blob(parts, { type: type });
+    if (!blob.size) { say('録音できませんでした。もう一度録音してください。'); return; }
+    if (url) URL.revokeObjectURL(url);
+    url = URL.createObjectURL(blob);
+    name = baseName() + (type.indexOf('webm') >= 0 ? '.webm' : '.mp4');
+    saved = false;
+    $('play').src = url;
+    $('fname').textContent = name;
+    $('doneLen').textContent = '長さは' + len + '秒です。再生して、自分の声が入っているか確かめましょう。';
+    say(quiet ? '声がほとんど入っていないようです。再生して確かめてください。'
+      : left ? '録音中にほかの画面に移ったので、途中で切れているかもしれません。再生して確かめてください。' : '');
+    $('where').hidden = true; $('submit').disabled = true;
+    $('save').className = 'main'; $('submit').className = 'sub';
+    var f = file();
+    $('share').hidden = !(navigator.maxTouchPoints > 1 && f && navigator.canShare && navigator.canShare({ files: [f] }));
+    $('vRec').hidden = true; $('vDone').hidden = false;
+    $('doneHead').focus();
+  }
+  function file(){ try { return new File([blob], name, { type: blob.type }); } catch (e) { return null; } }
+
+  function didSave(text){
+    saved = true;
+    $('where').textContent = text; $('where').hidden = false;
+    $('save').className = 'sub'; $('submit').className = 'main'; $('submit').disabled = false;
+  }
+  $('save').onclick = function(){
+    var a = document.createElement('a');
+    a.href = url; a.download = name;
+    document.body.appendChild(a); a.click(); a.remove();
+    didSave('「ダウンロード」に保存しました。iPadとChromebookは「ファイル」アプリの中にあります。Teamsの課題を開いたら、このファイルを付けて提出してください。');
+  };
+  $('share').onclick = async function(){
+    try { await navigator.share({ files: [file()] }); } catch (e) { return; }   // やめたときは何もしない
+    didSave('保存した場所を覚えておいてください。Teamsの課題を開いたら、このファイルを付けて提出してください。');
+  };
+  $('submit').onclick = function(){ window.open(goUrl, '_blank', 'noopener'); };
+  $('again').onclick = function(){
+    if (!saved && !confirm('今の録音は、まだ保存していません。消して録音しなおしますか？')) return;
+    $('play').pause(); $('play').removeAttribute('src');
+    saved = true; say('');
+    $('vDone').hidden = true; $('vRec').hidden = false;
+    $('rec').focus();
+  };
+  window.addEventListener('beforeunload', function(e){ if (rec || !saved) { e.preventDefault(); e.returnValue = ''; } });
+})();
+</script>
+</body>
+</html>
