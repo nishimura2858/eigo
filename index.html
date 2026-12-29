@@ -27,6 +27,20 @@
 <!-- このページの中に、アプリのログイン画面をそのまま出す（アドレスは github.io のままなので、ここで「ホーム画面に追加」するとアイコンが付く） -->
 <iframe id="app" title="英語学習" allow="clipboard-write; autoplay"></iframe>
 <script>
+  /* 前にログインしたクラスと番号を、このページに覚えておく（パスワードは覚えない）。
+     iPad では、中に出しているアプリのほうに覚えさせても、閉じると消えることがあるため */
+  var APP_FROM = /^https:\/\/([a-z0-9-]+\.)*googleusercontent\.com$/;
+  window.addEventListener('message', function (e) {
+    var d = e.data;
+    if (!APP_FROM.test(e.origin) || !d) return;
+    try {
+      if (d.type === 'eigo-save') localStorage.setItem('eigo_last', JSON.stringify({cls: String(d.cls), no: Number(d.no)}));
+      if (d.type === 'eigo-ask') {
+        var v = JSON.parse(localStorage.getItem('eigo_last') || 'null');
+        if (v) e.source.postMessage({type: 'eigo-last', cls: v.cls, no: v.no}, e.origin);
+      }
+    } catch (_) {}
+  });
   /* アプリのURL。?page=teacher など、このページに付けた続きはそのまま渡し、入口から開いた印（via=home）を足す */
   var q = location.search ? location.search + '&via=home' : '?via=home';
   document.getElementById('app').src = ['https:', '', 'script.google.com', 'macros', 's', 'AKfycbyhPayBr5KOOiEaTnawotu8Xvi4d6Iy1DBe8Q9_YRN7fHXHZKfvU4qLKU418UFLPKHu', 'exec'].join('/') + q;
