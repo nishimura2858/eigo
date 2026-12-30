@@ -7872,17 +7872,11 @@ vec3 drop(vec3 a, vec3 b, vec3 n){
 }
 vec4 over(vec4 o, vec3 c, float a){ a = clamp(a, 0., 1.); return vec4(c * a, a) + o * (1. - a); }
 vec4 water(vec4 o, vec3 a, vec3 b, vec3 n, float cv){
-  vec3 L = normalize(vec3(-.45, -.62, .64)), V = vec3(0., 0., 1.); vec2 ax = vec2(.588, .809);
-  float len = length(n.xy), rim = 1. - n.z, side = dot(n.xy, ax);
-  vec3 tint = mix(mix(a, b, .55), vec3(.36, .68, 1.), .4), deep = tint * mix(vec3(.5, .62, .8), vec3(.7), dark);
-  o = over(o, tint, cv * (.07 + .3 * pow(len, 3.)));
-  o = over(o, deep, cv * (.5 * smoothstep(.8, 1., len) * (1. - .55 * smoothstep(-.2, .9, side)) + .2 * smoothstep(.1, .95, -side)));
-  float ca = smoothstep(.3, .82, side) * (1. - smoothstep(.9, .995, len));
-  o = over(o, vec3(1.), cv * ca * (.8 - dark * .35));
-  o = over(o, vec3(1.), cv * smoothstep(.93, .985, len) * (1. - smoothstep(.985, 1., len)) * (.55 - dark * .2));
-  float s = max(dot(n, normalize(L + V)), 0.);
-  o = over(o, vec3(1.), cv * (smoothstep(.988, .994, s) + .22 * pow(s, 26.)));
-  o = over(o, vec3(1.), cv * .7 * smoothstep(.9975, .999, dot(n, normalize(vec3(.42, .6, .68)))));
+  float len = length(n.xy), side = dot(n.xy, vec2(.588, .809)), lit = pow(abs(side), 2.);
+  o = over(o, vec3(1.), cv * (.05 + .1 * smoothstep(.55, 1., len)) * (1. - dark * .6));
+  o = over(o, mix(vec3(.42, .5, .62), vec3(.75, .82, .95), dark), cv * smoothstep(.78, .97, len) * (1. - smoothstep(.97, 1., len)) * (.13 - .07 * lit));
+  o = over(o, vec3(1.), cv * smoothstep(.93, .975, len) * (.18 + .8 * lit) * (1. - dark * .35));
+  o = over(o, mix(vec3(.3, .36, .46), vec3(.8), dark), cv * smoothstep(.988, 1., len) * .2);
   return o;
 }
 void main(){
@@ -7894,7 +7888,7 @@ void main(){
     float v = exp(-max(e[i] - m, 0.) / (K * 2.6)); a += v * A1[i]; b += v * A2[i]; rr += 0.; }
   float d = m - K * log(s), vs = 0.; for (int i = 0; i < 3; i++) vs += exp(-max(e[i] - m, 0.) / (K * 2.6));
   g /= s; rr /= s; a /= vs; b /= vs;
-  float wet = smoothstep(.04, .3, T), sh = exp(-max(d, 0.) / 34.) * .085 * step(0., d);
+  float wet = smoothstep(.04, .3, T), sh = exp(-max(d, 0.) / 26.) * mix(.085, .04, wet) * step(0., d);
   vec4 o = vec4(bg * (1. - sh), 1.);
   float t = clamp(-d / rr, 0., 1.); vec3 n = normalize(vec3(g * (1. - t), sqrt(t * (2. - t)) + .0001));
   float cv = smoothstep(.8, -.8, d * px);
@@ -8180,7 +8174,7 @@ vTeacher = () => vTeacherDemo0().replace(/<a class="btn2" href=[^>]*>生徒の�
 let fromTeacher = new URLSearchParams(location.search).get('from') === 'teacher' ? 'tab' : '';
 const backBtn = document.createElement('button'); backBtn.id = 'tback'; backBtn.className = 'cap glass'; backBtn.dataset.act = 'demoBack'; backBtn.innerHTML = ic('back') + '<span>先生画面に戻る</span>'; document.body.appendChild(backBtn);
 const backCss = document.createElement('style'); backCss.textContent = `#tback{display:none;position:fixed;z-index:65;top:max(14px,env(safe-area-inset-top));left:max(16px,env(safe-area-inset-left));color:var(--ink)}
-.tdemo{margin-left:4px;padding:3px 10px;border-radius:99px;background:var(--read);color:#fff;font-size:.8rem;line-height:1.4}.topbar .cap.ttl:has(.tdemo){padding-right:10px}.tback #tback{display:inline-flex}.tback #app .topbar>:first-child{margin-left:176px}
+.tdemo{color:var(--accent)}.lgl h1 .tdemo{display:block;font-size:.62em;margin-top:6px;color:inherit}.tback #tback{display:inline-flex}.tback #app .topbar>:first-child{margin-left:176px}
 @media (max-width:760px){#tback{padding:0 13px 0 9px;font-size:.85rem}.tback #app .topbar{padding-top:calc(max(14px,env(safe-area-inset-top)) + 52px)!important}.tback #app .topbar>:first-child{margin-left:0}.tback #app :is(.page:not(.lg),.split){padding-top:136px!important}}`; document.head.appendChild(backCss);
 const demoStudent0 = ACT.demoStudent;
 ACT.demoStudent = () => { if (S.teacher) fromTeacher = 'here'; demoStudent0(); };
@@ -8191,9 +8185,9 @@ ACT.demoBack = () => {
 };
 const renderDemo0 = render;
 render = function () {
-  renderDemo0(); const on = S.mode === 'student' && !!fromTeacher, t = on && $1('#app .cap.ttl');
+  renderDemo0(); const on = S.mode === 'student' && !!fromTeacher;
   document.documentElement.classList.toggle('tback', on);
-  if (t) t.insertAdjacentHTML('beforeend', '<span class="tdemo">生徒デモ</span>');   // 上の題名の横
+  if (on) $$('#app .lgl h1, #app .cap.ttl').forEach(t => { if (!$1('.tdemo', t)) t.insertAdjacentHTML('beforeend', '<span class="tdemo">（生徒用デモ）</span>'); });
 };
 </script>
 <script>
