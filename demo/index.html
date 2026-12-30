@@ -1027,6 +1027,7 @@ td{border-color:var(--line)}
   box-shadow:inset 1px 1.5px 1px rgba(255,255,255,.95),inset -1px -1.5px 1px rgba(255,255,255,.55),inset 0 0 14px rgba(255,255,255,.4),0 0 0 .5px rgba(0,0,0,.07),0 6px 18px rgba(0,0,0,.08)}
 .nkey.glass.pressing{background:rgba(255,255,255,.72)}
 .lgcap,.lgdemo{color:var(--ink)}
+#liquid{position:fixed;inset:0;width:100%;height:100%;z-index:70}#ghost.liq{z-index:71}
 .lgw.one{grid-template-columns:1fr!important}.lgcap.one{grid-template-columns:1fr}.lgw.one .wi{font-size:1.25rem;margin:0 4%;overflow:hidden;text-overflow:ellipsis}.lgin #terr{min-height:1.6em;margin:2px 0;font-size:.88rem;color:var(--ink)}
 .orb.tw{--a:100%;--o1:#FFFFFF;--o2:#F1F1F4;width:46vh;height:46vh;left:calc(50% - 55vh);top:9vh}.orb.tg{--a:70%;--o1:#DADADF;--o2:#B4B4BC;width:56vh;height:56vh;left:calc(50% + 1vh);top:22vh}.orb.tb{--a:82%;--o1:#6FB1FF;--o2:#0A6CF0;width:19vh;height:19vh;left:calc(50% - 26vh);top:71vh}
 .orb.tw,.orb.tg,.orb.tb{box-shadow:inset 0 0 0 1px rgba(255,255,255,.4),inset 0 2px 5px rgba(255,255,255,.7),inset 0 -14px 34px rgba(255,255,255,.2),0 0 0 .5px rgba(0,0,0,.04),0 20px 60px rgba(0,0,0,.08)}
@@ -6586,7 +6587,7 @@ function vRank(){
     <p class="rkfoot">${meLine ? `<span class="rkme">${meLine}</span>` : ''}<span class="rknote">${d.min >= 60 ? '朝と昼に' : d.min + '分ごとに'}更新します。</span></p>`);
 }
 const HOME_URL = ['https:', '', 'nishimura2858.github.io', 'eigo', ''].join('/');   // 入口ページ（「//」を書かない。CLAUDE.md の注意を参照）
-const DEMO_PAGE = HOME_URL + 'demo/';   // 公開中のデモ（架空データ）。先生画面の「生徒のデモ画面を開く」
+const DEMO_PAGE = HOME_URL + 'demo/?from=teacher';   // 公開中のデモ（架空データ）。先生画面の「生徒のデモ画面を開く」
 const HOME_KEY = 'tadoku_homenote_closed';
 function homeNotice(){
   let closed = false;
@@ -6637,7 +6638,7 @@ function vTeacher(){
       <div class="modsw lgsw" role="tablist" aria-label="活動"><span class="ghost" aria-hidden="true"></span><span class="pill" aria-hidden="true"></span>${TMODS.map(([k,l])=>`<button role="tab" aria-selected="${S.tmod===k}" data-act="tmod" data-v="${k}">${l}</button>`).join('')}<span class="lens" aria-hidden="true"></span></div></div>
       <div class="tbr glass">
       ${showCls?`<label for="tclsSel" class="note">クラス</label><select id="tclsSel" data-chg="tcls" style="width:auto">${CLASSES.map(c=>`<option ${S.tcls===c?'selected':''}>${c}</option>`).join('')}</select><span class="note">${roster(S.tcls).length}名</span>`:''}
-      <a class="btn2" href="${DEMO_PAGE}" target="_blank" rel="noopener" title="新しいタブで開きます">生徒のデモ画面を開く</a>
+      <a class="btn2" href="${DEMO_PAGE}" target="_blank" rel="opener" title="新しいタブで開きます">生徒のデモ画面を開く</a>
       <span class="who">${esc(S.teacher.id)} ${esc(S.teacher.name)}</span>
       <button class="btn2" data-act="tlogout">ログアウト</button></div>
     </div>
@@ -7808,7 +7809,7 @@ function dotsUp(){
   setTimeout(() => { if (S.view !== 'login' || !$1('#lp')) { LG.busy = false; return; } ACT.login({disabled: false, set textContent(t){ if (t === 'ログイン') end(); }}); if (!/^\d{4}$/.test(z2h($1('#lp').value))) end(); }, 160);
 }
 const LG = {busy: false};
-function okShow(done){
+function okShow(done, hold = 720){
   const box = $1('.lgpw'), d = $1('.dots'); LG.ok = true; d.classList.remove('wait'); ($1('#lp') || $1('#tp')).blur();
   const mid = d.offsetWidth / 2, T = RM.matches ? 0 : 260;
   if (T) $$('i', d).forEach(e => anim(e, [{transform: 'none'}, {transform: `translateX(${mid - e.offsetLeft - e.offsetWidth / 2}px)`}], {duration: T, easing: 'cubic-bezier(.5,0,.2,1)', fill: 'forwards'}));
@@ -7818,7 +7819,7 @@ function okShow(done){
     const say = $1('#lerr') || $1('#terr'); say.style.color = 'transparent'; say.textContent = 'OK';   // 読み上げ用
     anim(p, [{transform: 'scale(.3)'}, {transform: 'none'}], POP); anim($1('path', p), [{strokeDashoffset: 1}, {strokeDashoffset: 0}], {duration: 260, delay: 90, easing: 'ease-out', fill: 'backwards'});
   }, T);
-  setTimeout(() => { LG.ok = false; done(); }, T + 720);
+  setTimeout(() => { LG.ok = false; done(); }, T + hold);
 }
 ACT.uiKey = b => { const p = $1('#lp'); if (LG.busy) return; if (!p) { tKey(b.dataset.v); return; } $1('#lerr').textContent = ''; p.value = b.dataset.v === 'del' ? p.value.slice(0, -1) : (p.value + b.dataset.v).slice(0, 4); dotsUp(); };
 document.addEventListener('input', e => { if (e.target.id === 'lp') { $1('#lerr').textContent = ''; dotsUp(); } if (e.target.id === 'tp') { $1('#terr').textContent = ''; tDots(); } });
@@ -7847,6 +7848,7 @@ function tKey(k){ const p = $1('#tp'); if (!p) return; $1('#terr').textContent =
 function tDots(){
   const n = $1('#tp').value.length, box = $1('.dots');
   $$('i', box).forEach((d, i) => { const on = i < n; if (on !== d.classList.contains('on')) { d.classList.toggle('on', on); if (on) anim(d, [{scale: .3}, {scale: 1}], POP); } });
+  if (n === 1) liquidReady();   // 打ち始めたら、丸が合体する動きの準備をしておく
   if (n >= TPL && !LG.busy) ACT.tlogin();
 }
 const tlogin0 = ACT.tlogin;
@@ -7858,7 +7860,98 @@ ACT.tlogin = () => {
   setTimeout(() => { if (!$1('#tp')) { LG.busy = false; return; } const w = $1('#whT'), t = TEACHERS[clamp(Math.round(w.scrollTop / ROW), 0, TEACHERS.length - 1)]; $1('#tid').value = tLast = t.id;   // 見えている先生で入る（ドラムが回りきる前でも）
     tlogin0({disabled: false, set textContent(t){ if (t === 'ログイン') end(); }}); }, 160);
 };
-function orbsOut(old){
+const LQ = {ok: false}, LQN = 16;
+const LQ_FS = `precision highp float;
+uniform vec2 R; uniform vec3 B[3]; uniform vec3 A1[3]; uniform vec3 A2[3]; uniform vec4 D[${LQN}]; uniform vec3 bg; uniform vec2 C; uniform float K, H, T, dark, px;
+vec3 drop(vec3 a, vec3 b, vec3 n){
+  vec3 L = normalize(vec3(-.45, -.62, .64)); float l = dot(n, L), rim = 1. - n.z;
+  vec3 c = mix(b, a, smoothstep(-.35, .95, l));
+  c += (1. - dark * .72) * (vec3(1.) - c) * (.42 * pow(max(l, 0.), 7.) + .5 * pow(rim, 3.5) + .4 * pow(max(dot(n.xy, vec2(.58, .81)), 0.), 3.) * rim);
+  c += pow(max(dot(n, normalize(L + vec3(0., 0., 1.))), 0.), 160.) * .75 * clamp(T / .28, 0., 1.);   /* つやは、動き出してから */
+  return c;
+}
+void main(){
+  vec2 p = vec2(gl_FragCoord.x, R.y - gl_FragCoord.y) / px;
+  float s = 0., rr = 0.; vec2 g = vec2(0.); vec3 a = vec3(0.), b = vec3(0.);
+  float e[3]; float m = 1e9;
+  for (int i = 0; i < 3; i++) { vec2 q = p - B[i].xy; e[i] = length(q) - B[i].z; m = min(m, e[i]); }
+  for (int i = 0; i < 3; i++) { vec2 q = p - B[i].xy; float w = exp(-min((e[i] - m) / K, 60.)); s += w; g += w * q / max(length(q), .001); rr += w * B[i].z;
+    float v = exp(-max(e[i] - m, 0.) / (K * 2.6)); a += v * A1[i]; b += v * A2[i]; rr += 0.; }
+  float d = m - K * log(s), vs = 0.; for (int i = 0; i < 3; i++) vs += exp(-max(e[i] - m, 0.) / (K * 2.6));
+  g /= s; rr /= s; a /= vs; b /= vs;
+  float sh = exp(-max(d, 0.) / 34.) * .085 * step(0., d);
+  vec4 o = vec4(bg * (1. - sh), 1.);
+  float t = clamp(-d / rr, 0., 1.); vec3 n = normalize(vec3(g * (1. - t), sqrt(t * (2. - t)) + .0001));
+  o.rgb = mix(o.rgb, drop(a, b, n), smoothstep(.8, -.8, d * px));
+  vec2 h = p - C; float an = atan(h.y, h.x), rad = length(h);
+  float hd = rad - H * (1. + .035 * sin(an * 5. + T * 7.) + .02 * sin(an * 9. - T * 11.));
+  if (H > .5) {
+    float w = 12. + H * .05, k = clamp(hd / w, 0., 1.), life = exp(-H / 420.);
+    vec3 rn = normalize(vec3(h / max(rad, .001) * (k * 2. - 1.), .55));
+    o.rgb = mix(o.rgb, drop(mix(vec3(1.), a, .3), mix(bg, b, .45), rn), step(0., hd) * (1. - step(w, hd)) * (.35 + .65 * life));
+    o *= smoothstep(-.8, .8, hd * px);
+  }
+  for (int i = 0; i < ${LQN}; i++) { float r = D[i].z; if (r < .4) continue; vec2 q = p - D[i].xy; float dd = length(q) - r; if (dd > 2.) continue;
+    float u = clamp(-dd / r, 0., 1.); vec3 dn = normalize(vec3(q / max(length(q), .001) * (1. - u), sqrt(u * (2. - u)) + .0001)); int c = int(D[i].w + .5); vec3 x = c == 0 ? A1[0] : c == 1 ? A1[1] : A1[2], y = c == 0 ? A2[0] : c == 1 ? A2[1] : A2[2];
+    float al = smoothstep(.8, -.8, dd * px); o = mix(o, vec4(drop(x, y, dn), 1.), al); }
+  gl_FragColor = o;
+}`;
+function liquidReady(){
+  if (LQ.cv || LQ.bad || RM.matches) return;
+  const cv = document.createElement('canvas'), gl = cv.getContext('webgl', {alpha: true, premultipliedAlpha: true, antialias: false});
+  if (!gl) { LQ.bad = true; return; }
+  const P = gl.createProgram();
+  [[gl.VERTEX_SHADER, 'attribute vec2 v; void main(){ gl_Position = vec4(v, 0., 1.); }'], [gl.FRAGMENT_SHADER, LQ_FS]].forEach(([k, s]) => { const o = gl.createShader(k); gl.shaderSource(o, s); gl.compileShader(o); gl.attachShader(P, o); });
+  gl.linkProgram(P);
+  if (!gl.getProgramParameter(P, gl.LINK_STATUS)) { LQ.bad = true; return; }
+  gl.useProgram(P); gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.bindAttribLocation(P, 0, 'v'); gl.vertexAttribPointer(gl.getAttribLocation(P, 'v'), 2, gl.FLOAT, false, 0, 0);
+  const u = {}; ['R', 'B', 'A1', 'A2', 'D', 'bg', 'C', 'K', 'H', 'T', 'dark', 'px'].forEach(n => { u[n] = gl.getUniformLocation(P, n); });
+  cv.id = 'liquid'; cv.setAttribute('aria-hidden', 'true'); Object.assign(LQ, {cv, gl, u, ok: true});
+}
+const hexRgb = h => { const x = h.trim().replace('#', ''); return [0, 2, 4].map(i => parseInt(x.slice(i, i + 2), 16) / 255); };
+const LQT = {JOIN: .62, POP: .92, END: 1.62};
+function liquidState(t, st){
+  const {W, V, from, C, RM: rm, bits} = st, {JOIN, POP} = LQT, B = [];
+  const far = Math.hypot(W, V) * .56, q = Math.max(0, t - POP), io = x => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+  const j = Math.max(0, t - JOIN * .86), wob = Math.exp(-j * 6.5) * Math.sin(j * 24) * rm * .42, sq = t > POP - .13 && !q ? Math.sin((t - POP + .13) / .13 * Math.PI / 2) * .13 : q ? .13 - Math.min(1, q / .1) * .4 : 0;
+  from.forEach((f, i) => {
+    const e = io(clamp((t - i * .045) / (JOIN - .09), 0, 1)), dx = C[0] - f[0], dy = C[1] - f[1], arc = Math.sin(e * Math.PI) * .16, w = [[1, .25], [-1, .1], [0, -.7]][i];
+    B.push(f[0] + dx * e - dy * arc + w[0] * wob, f[1] + dy * e + dx * arc + w[1] * wob, (f[2] + (rm - f[2]) * e) * (1 - sq));
+  });
+  const D = []; bits.forEach(b => {
+    const x = 1 - Math.exp(-q * b.drag), l = clamp(q / b.life, 0, 1); D.push(C[0] + Math.cos(b.a) * (rm * .8 + b.far * x), C[1] + Math.sin(b.a) * (rm * .8 + b.far * x) + 260 * q * q, q ? b.r * Math.min(1, q / .05) * (1 - l * l * l) : 0, b.c);
+  });
+  return {B, D, K: 4 + 52 * Math.pow(clamp(t / JOIN, 0, 1), 2) , H: q ? far * (1 - Math.pow(1 - clamp(q / (LQT.END - POP), 0, 1), 2.4)) + 6 : 0};
+}
+function liquidDraw(t, st){
+  const {gl, u} = LQ, s = liquidState(t, st);
+  gl.uniform3fv(u.B, s.B); gl.uniform4fv(u.D, s.D); gl.uniform1f(u.K, s.K); gl.uniform1f(u.H, s.H); gl.uniform1f(u.T, t);
+  gl.drawArrays(gl.TRIANGLES, 0, 3);
+}
+function liquidGo(rects, css, bg){
+  if (!LQ.ok || RM.matches || document.hidden || rects.length !== 3) return false;
+  const {cv, gl, u} = LQ, W = innerWidth, V = innerHeight, px = Math.min(devicePixelRatio || 1, 1.5, Math.sqrt(2200000 / (W * V))), m = Math.min(W, V);
+  if (gl.isContextLost()) { LQ.ok = false; return false; }
+  cv.width = Math.round(W * px); cv.height = Math.round(V * px); gl.viewport(0, 0, cv.width, cv.height);
+  const st = {W, V, C: [W / 2, V * .48], RM: m * .19, from: rects.map(r => [r.left + r.width / 2, r.top + r.height / 2, r.width / 2]),
+    bits: Array.from({length: LQN}, (_, i) => ({a: (i + Math.random() * .7) / LQN * Math.PI * 2, far: m * (.22 + Math.random() * .5), r: m * (.008 + Math.pow(Math.random(), 2) * .034), drag: 4 + Math.random() * 3, life: .42 + Math.random() * .3, c: [2, 1, 0, 2][i % 4]}))};
+  gl.uniform2f(u.R, cv.width, cv.height); gl.uniform1f(u.px, px); gl.uniform2f(u.C, st.C[0], st.C[1]); gl.uniform3fv(u.bg, bg); gl.uniform1f(u.dark, bg[0] < .4 ? 1 : 0);
+  gl.uniform3fv(u.A1, css.flatMap(c => hexRgb(c[0]))); gl.uniform3fv(u.A2, css.flatMap(c => hexRgb(c[1])));
+  document.body.appendChild(cv); LQ.st = st; liquidDraw(0, st);
+  let t0 = 0, popped = false;
+  const end = () => { if (LQ.end !== end) return; LQ.end = null; cv.remove(); const x = gl.getExtension('WEBGL_lose_context'); if (x) x.loseContext(); LQ.cv = null; LQ.ok = false; };   // 次のログインで作り直す
+  LQ.end = end;
+  const f = now => { if (LQ.end !== end || LQ.hold) return; t0 = t0 || now; const t = (now - t0) / 1000; if (t >= LQT.END) { end(); return; }
+    if (t >= LQT.POP && !popped) { popped = true; cv.style.pointerEvents = 'none'; anim($1('#app .tpage'), [{transform: 'scale(.965)'}, {transform: 'none'}], springEase(.72, .5)); }
+    liquidDraw(t, st); requestAnimationFrame(f); };
+  requestAnimationFrame(f); setTimeout(end, 3200); return true;
+}
+function orbsOut(old, rects, css, bg){
+  if (liquidGo(rects, css, bg)) {
+    ghost.replaceChildren(old.node); ghost.dataset.view = 'tlogin'; ghost.className = 'top liq'; $$('[id]', ghost).forEach(e => e.removeAttribute('id')); old.node.style.background = 'none';
+    anim($1('.lgorbs', ghost), [{opacity: 1}, {opacity: 0}], {duration: 110, fill: 'both'}); anim($1('.lgin', ghost), [{opacity: 1, transform: 'none'}, {opacity: 0, transform: 'scale(.97)'}], {duration: 260, easing: 'ease-out', fill: 'both'});
+    clearTimeout(ghostT); ghostT = setTimeout(ghostClear, 300); return;
+  }
   clearTimeout(ghostT); ghost.replaceChildren(old.node); ghost.dataset.view = 'tlogin'; ghost.className = 'top'; $$('[id]', ghost).forEach(e => e.removeAttribute('id'));
   const G = old.node; G.style.background = 'none';
   anim($1('.lgin', G), [{opacity: 1}, {opacity: 0}], {duration: 220, easing: 'ease-out', fill: 'both'});
@@ -7931,7 +8024,7 @@ render = function () {
   clearTimeout(flyT);
   if (S.mode === 'student' && LAST.view === 'login' && S.view === 'menu' && (LG.ok || $1('.dots.wait'))) { if (!LG.ok) okShow(render); return; }
   if (S.mode === 'student' && S.view === 'menu' && LAST.view === 'menu' && performance.now() < FLY) { flyT = setTimeout(render, FLY - performance.now() + 20); return; }
-  if (S.mode === 'teacher' && S.teacher && LAST.view === 'teacherlogin' && (LG.ok || $1('.dots.wait'))) { if (!LG.ok) okShow(render); return; }
+  if (S.mode === 'teacher' && S.teacher && LAST.view === 'teacherlogin' && (LG.ok || $1('.dots.wait'))) { if (!LG.ok) okShow(render, LQ.ok ? 380 : 720); return; }
   FLY = 0;
   const app = document.getElementById('app'), st = S.mode === 'student', from = LAST.view, to = st ? S.view : S.mode + (S.teacher ? '' : 'login'), change = from !== to;
   if (st || ghost.dataset.view !== 'tlogin') ghostClear();   // 先生のログインの丸は、消え終わるまで残す
@@ -7939,6 +8032,7 @@ render = function () {
   const old = node && {node, hue: document.documentElement.dataset.hue, scroll: [node, ...$$('.sheet, .tbl, .wheel, .rl', node)].filter(e => e.scrollTop || e.scrollLeft).map(e => [e, e.scrollTop, e.scrollLeft])};
   if (change && node) {
     if (from === 'menu' && HUE[to]) { const c = $1('.act.' + HUE[to], node); if (c) { rects.card = c.getBoundingClientRect(); rects.clone = c.cloneNode(true); rects.clone.removeAttribute('data-act'); rects.clone.style.scale = ''; } }
+    if (from === 'teacherlogin' && to === 'teacher') { const o = $$('.orb', node); rects.orbs = o.map(b => b.getBoundingClientRect()); rects.css = o.map(b => { const c = getComputedStyle(b); return [c.getPropertyValue('--o1'), c.getPropertyValue('--o2')]; }); rects.bg = (getComputedStyle(node).backgroundColor.match(/[0-9.]+/g) || [245, 245, 247]).slice(0, 3).map(x => x / 255); }
     if (from === 'login') rects.blobs = ['words', 'read', 'speech'].map(k => { const b = $1('.blob.' + k, node); return b && b.getBoundingClientRect(); });
   }
   const cover = !change && from === 'read' ? $1('.cover', app) : null, big = cover && $1('#rbtn').getBoundingClientRect(), openSt = LAST.open || new Set();
@@ -7947,7 +8041,7 @@ render = function () {
   document.documentElement.dataset.hue = !st ? 'read' : /^tg|^tk/.test(S.view) ? 'words' : /^sp/.test(S.view) ? 'speech' : 'read';
   dress(app); pressCarry();
   if (change && old && st && from in DEPTH) transition(from, to, old, rects);
-  if (change && old && from === 'teacherlogin' && to === 'teacher') orbsOut(old);
+  if (change && old && from === 'teacherlogin' && to === 'teacher') orbsOut(old, rects.orbs || [], rects.css, rects.bg);
   if (to === 'teacherlogin' && $1('#tp')) { LG.busy = false; tWheel(); if (matchMedia('(pointer:fine)').matches) $1('#tp').focus({preventScroll: true}); }
   LAST.view = to;
   if (S.view === 'result' && change && st) resultShow();
@@ -8067,6 +8161,20 @@ ACT.demoStudent = () => { S.mode = 'student'; S.view = 'login'; render(); };
 
 const vTeacherDemo0 = vTeacher;
 vTeacher = () => vTeacherDemo0().replace(/<a class="btn2" href=[^>]*>生徒のデモ画面を開く<.a>/, '<button class="btn2" data-act="demoStudent">生徒のデモ画面を開く</button>');
+let fromTeacher = new URLSearchParams(location.search).get('from') === 'teacher' ? 'tab' : '';
+const backBtn = document.createElement('button'); backBtn.id = 'tback'; backBtn.className = 'cap glass'; backBtn.dataset.act = 'demoBack'; backBtn.innerHTML = ic('back') + '<span>先生画面に戻る</span>'; document.body.appendChild(backBtn);
+const backCss = document.createElement('style'); backCss.textContent = `#tback{display:none;position:fixed;z-index:65;top:max(14px,env(safe-area-inset-top));left:max(16px,env(safe-area-inset-left));color:var(--ink)}
+.tback #tback{display:inline-flex}.tback #app .topbar>:first-child{margin-left:176px}
+@media (max-width:760px){#tback{padding:0 13px 0 9px;font-size:.85rem}.tback #app .topbar{padding-top:calc(max(14px,env(safe-area-inset-top)) + 52px)!important}.tback #app .topbar>:first-child{margin-left:0}.tback #app :is(.page:not(.lg),.split){padding-top:136px!important}}`; document.head.appendChild(backCss);
+const demoStudent0 = ACT.demoStudent;
+ACT.demoStudent = () => { if (S.teacher) fromTeacher = 'here'; demoStudent0(); };
+ACT.demoBack = () => {
+  if (fromTeacher === 'tab') { window.close(); setTimeout(() => toast('このタブを閉じると、先生画面に戻れます', 4000), 400); return; }
+  if ('speechSynthesis' in window) speechSynthesis.cancel();
+  callServer('getTeacherData', S.teacher.token).then(d => { S.mode = 'teacher'; setAll(d); render(); });
+};
+const renderDemo0 = render;
+render = function () { renderDemo0(); document.documentElement.classList.toggle('tback', S.mode === 'student' && !!fromTeacher); };
 </script>
 <script>
 if (BOOT.page === 'teacher') S.mode = 'teacher';
