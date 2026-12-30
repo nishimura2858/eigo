@@ -959,7 +959,22 @@ th{background:none;font-weight:600}td,th{padding:13px 16px}.tbl{padding:2px 4px}
 [data-view=teacher] .page,[data-view=tlogin] .page{padding:22px 24px}[data-view=teacher] .topbar{border:0;background:var(--paper)}[data-view=teacher] .topbar::before{display:none}
 .modsw,.subtabs{border:0;background:var(--inset);padding:4px;border-radius:99px}.subtabs{background:var(--line);border-radius:22px}
 .modsw .pill,.subtabs .pill{background:var(--paper);box-shadow:0 2px 8px rgba(20,24,45,.14);transition:transform var(--d-soft) var(--e-soft),width var(--d-soft) var(--e-soft),height .3s}.modsw button[aria-selected="true"],.subtabs .tab[aria-selected="true"]{color:var(--ink)}.modsw button{min-height:38px}
-[data-view=teacher] .pill{background:var(--read)}[data-view=teacher] :is(.modsw button,.subtabs .tab)[aria-selected="true"]{color:#fff}
+:root{--lgbar:rgba(255,255,255,.5);--lgrim:inset 0 0 0 .5px rgba(255,255,255,.9),inset 1px 1.5px 1px rgba(255,255,255,.95),inset -1px -1.5px 1px rgba(255,255,255,.7);--lgout:0 0 0 .5px rgba(0,0,0,.09),0 6px 22px rgba(0,0,0,.12);--lgpill:rgba(60,60,67,.13);--lglens:linear-gradient(160deg,rgba(255,255,255,.34),rgba(255,255,255,.04) 45%,rgba(255,255,255,.2))}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--lgbar:rgba(50,50,54,.46);--lgrim:inset 0 0 0 .5px rgba(255,255,255,.18),inset 1px 1.5px 1px rgba(255,255,255,.34),inset -1px -1.5px 1px rgba(255,255,255,.16);--lgout:0 0 0 .5px rgba(0,0,0,.5),0 8px 26px rgba(0,0,0,.5);--lgpill:rgba(235,235,245,.18);--lglens:linear-gradient(160deg,rgba(255,255,255,.2),rgba(255,255,255,.02) 45%,rgba(255,255,255,.1))}}
+:root[data-theme="dark"]{--lgbar:rgba(50,50,54,.46);--lgrim:inset 0 0 0 .5px rgba(255,255,255,.18),inset 1px 1.5px 1px rgba(255,255,255,.34),inset -1px -1.5px 1px rgba(255,255,255,.16);--lgout:0 0 0 .5px rgba(0,0,0,.5),0 8px 26px rgba(0,0,0,.5);--lgpill:rgba(235,235,245,.18);--lglens:linear-gradient(160deg,rgba(255,255,255,.2),rgba(255,255,255,.02) 45%,rgba(255,255,255,.1))}
+#app .tbar{position:absolute;z-index:20;left:0;right:0;top:0;padding:12px 20px;background:none;pointer-events:none}#app .tbar::before{display:block;inset:0 0 -14px;background:linear-gradient(var(--bg) 8%,transparent)}
+.tbr{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:5px 5px 5px 18px;border-radius:26px}.tbr:has(>.note:first-child){padding-left:16px}.tbr .btn2{background:var(--lens);text-decoration:none;white-space:nowrap}.tbr select{background-color:var(--lens)}
+.lgsw{background:none;touch-action:pan-y}.modsw.lgsw{padding:5px}
+.lgsw::before{content:"";position:absolute;inset:0;border-radius:inherit;background:var(--lgbar);-webkit-backdrop-filter:blur(8px) saturate(180%);backdrop-filter:blur(8px) saturate(180%);box-shadow:var(--lgrim),var(--lgout)}
+.lgx .modsw::before{backdrop-filter:blur(4px) url(#gl-bar) saturate(180%)}
+.lgsw .pill{background:var(--lgpill);box-shadow:none;transition:none}
+.lgsw .lens{position:absolute;z-index:2;top:0;left:0;visibility:hidden;border-radius:99px;pointer-events:none;background:var(--lglens);-webkit-backdrop-filter:brightness(1.04) saturate(140%);backdrop-filter:brightness(1.04) saturate(140%);box-shadow:var(--lgrim),0 0 0 .5px rgba(0,0,0,.1),0 8px 22px rgba(0,0,0,.18)}
+.lgx .modsw .lens{backdrop-filter:url(#gl-modsw) brightness(1.03)}.lgx .subtabs .lens{backdrop-filter:url(#gl-subtabs) brightness(1.03)}
+.lgsw button,.lgsw .tab{color:var(--ink);transition:color .16s}.lgsw button.near{color:var(--accent)!important}
+.ghost{position:absolute;top:0;left:0;width:0;height:0;border-radius:99px;background:var(--lglens);box-shadow:var(--lgrim),0 0 0 .5px rgba(0,0,0,.1),0 3px 10px rgba(0,0,0,.1);opacity:0;pointer-events:none;transition:transform .26s cubic-bezier(.2,.8,.2,1),width .26s cubic-bezier(.2,.8,.2,1),height .26s,opacity .18s}.ghost.show{opacity:1}
+@media (hover:hover) and (pointer:fine){.lgsw button:not(.near):hover{color:color-mix(in srgb,var(--accent) 75%,var(--ink))}}
+@media (prefers-reduced-motion:reduce){.ghost{transition:none}}
+@media (prefers-reduced-transparency:reduce),(prefers-contrast:more){.lgsw::before,.lgx .modsw::before{background:var(--paper);-webkit-backdrop-filter:none;backdrop-filter:none;outline:1px solid var(--line)}}
 [data-view=teacher] .subtabs [data-v=tg_test]{display:none}.login{border:0;border-radius:var(--r3)}
 [data-view=teacher] .btn2,[data-view=teacher] .primary{min-height:40px;padding:8px 16px;font-size:.95rem}
 
@@ -6558,6 +6573,7 @@ function vRank(){
     <p class="rkfoot">${meLine ? `<span class="rkme">${meLine}</span>` : ''}<span class="rknote">${d.min >= 60 ? '朝と昼に' : d.min + '分ごとに'}更新します。</span></p>`);
 }
 const HOME_URL = ['https:', '', 'nishimura2858.github.io', 'eigo', ''].join('/');   // 入口ページ（「//」を書かない。CLAUDE.md の注意を参照）
+const DEMO_PAGE = HOME_URL + 'demo/';   // 公開中のデモ（架空データ）。先生画面の「生徒のデモ画面を開く」
 const HOME_KEY = 'tadoku_homenote_closed';
 function homeNotice(){
   let closed = false;
@@ -6604,15 +6620,16 @@ function vTeacher(){
   const body = noCls ? '<p class="muted">まだ名簿がありません。上の「管理」で、名簿を読み込むかクラスを作りましょう。</p>' : {w_trend:tWTrend, summary:tSummary, grid:tGrid, person:tPerson, students:tStudents, reg:tRegister, pedit:tPassEdit,
     sp_class:tSpClass, sp_trend:tSpTrend, sp_person:tSpPerson, sp_topics:tSpTopics, sp_memo:tSpMemo, tg_status:tTgStatus, tg_rank:tTgRank, tg_test:tTkTest, s_login:tLogins, s_add:tStuAdd, s_teacher:tTeachers, s_demo:tDemo}[S.ttab]();
   const showCls = CLASSES.length && ['summary','grid','person','students','s_add','sp_class','sp_person','tg_status','tg_rank','tg_test'].includes(S.ttab);
-  return `<div class="topbar"><div style="display:flex;gap:14px;align-items:center;flex-wrap:wrap"><h1>先生画面</h1>
-      <div class="modsw" role="tablist" aria-label="活動"><span class="pill" aria-hidden="true"></span>${TMODS.map(([k,l])=>`<button role="tab" aria-selected="${S.tmod===k}" data-act="tmod" data-v="${k}">${l}</button>`).join('')}</div></div>
-      <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+  return `<div class="topbar tbar"><div style="display:flex;gap:14px;align-items:center;flex-wrap:wrap"><h1>先生画面</h1>
+      <div class="modsw lgsw" role="tablist" aria-label="活動"><span class="ghost" aria-hidden="true"></span><span class="pill" aria-hidden="true"></span>${TMODS.map(([k,l])=>`<button role="tab" aria-selected="${S.tmod===k}" data-act="tmod" data-v="${k}">${l}</button>`).join('')}<span class="lens" aria-hidden="true"></span></div></div>
+      <div class="tbr glass">
       ${showCls?`<label for="tclsSel" class="note">クラス</label><select id="tclsSel" data-chg="tcls" style="width:auto">${CLASSES.map(c=>`<option ${S.tcls===c?'selected':''}>${c}</option>`).join('')}</select><span class="note">${roster(S.tcls).length}名</span>`:''}
+      <a class="btn2" href="${DEMO_PAGE}" target="_blank" rel="noopener" title="新しいタブで開きます">生徒のデモ画面を開く</a>
       <span class="who">${esc(S.teacher.id)} ${esc(S.teacher.name)}</span>
       <button class="btn2" data-act="tlogout">ログアウト</button></div>
     </div>
-    <div class="page"><div class="wrap">
-      ${`<div class="tabs subtabs" role="tablist" aria-label="表示"><span class="pill" aria-hidden="true"></span>${tabs.map(([k,l])=>`<button class="tab" role="tab" data-act="ttab" data-v="${k}" aria-selected="${S.ttab===k}">${l}</button>`).join('')}</div>`}
+    <div class="page tpage"><div class="wrap">
+      ${`<div class="tabs subtabs lgsw" role="tablist" aria-label="表示"><span class="ghost" aria-hidden="true"></span><span class="pill" aria-hidden="true"></span>${tabs.map(([k,l])=>`<button class="tab" role="tab" data-act="ttab" data-v="${k}" aria-selected="${S.ttab===k}">${l}</button>`).join('')}<span class="lens" aria-hidden="true"></span></div>`}
       <div class="tbody">${S.tmod==='sp' || S.ttab==='w_trend' ? `<div class="swrap">${body}</div>` : body}</div>
     </div></div>${vSlide()}`;
 }
@@ -6702,6 +6719,22 @@ function slidePill(sel, from){
   pill.style.transition = '';
   if (from != null && from >= 0) requestAnimationFrame(() => put(on));
 }
+function ghostTo(sw, b){
+  const g = sw.querySelector('.ghost'), on = sw.querySelector('[aria-selected="true"]'); if (!g || !on) return;
+  const put = x => { g.style.width = x.offsetWidth + 'px'; g.style.height = x.offsetHeight + 'px'; g.style.transform = `translate(${x.offsetLeft}px,${x.offsetTop}px)`; };
+  if (b && !g.classList.contains('show')) { g.style.transition = 'none'; put(on); void g.offsetWidth; g.style.transition = ''; }
+  put(b || on);
+  g.classList.toggle('show', !!b);
+}
+document.addEventListener('pointerover', e => {
+  if (e.pointerType !== 'mouse') return;
+  const sw = e.target.closest('.modsw,.subtabs'), b = e.target.closest('button');
+  if (sw && b) ghostTo(sw, b);   // ボタンのすき間では動かさない
+});
+document.addEventListener('pointerout', e => {
+  const sw = e.target.closest('.modsw,.subtabs');
+  if (sw && !sw.contains(e.relatedTarget)) ghostTo(sw, null);
+});
 window.addEventListener('resize', () => { slidePill('.modsw', null); slidePill('.subtabs', null); });
 const STOP_MIN = 15, WPM_MAX = 250;
 const stopSec = p => Math.max(STOP_MIN, Math.ceil(p.words * 60 / WPM_MAX));
@@ -7465,7 +7498,7 @@ const rubber = (d, dim) => d * dim * .55 / (dim + .55 * Math.abs(d));
 const PRESSABLE = 'button, .tgchip, .tgrand, .tw';
 const keyOf = el => ['act', 'v', 'q', 'k'].map(k => el.dataset[k] || '').join('|') + '|' + (el.id || '');
 let PR = null;
-function pressScale(el){ const b = Math.max(el.offsetWidth, el.offsetHeight) || 100; return el.closest('.glass') ? 1 + 6 / b : Math.max(.88, 1 - 12 / b); }
+function pressScale(el){ const b = Math.max(el.offsetWidth, el.offsetHeight) || 100; return el.closest('.glass, .lgsw') ? 1 + 6 / b : Math.max(.88, 1 - 12 / b); }
 function pressStart(el){
   if (PR && PR.el !== el) PR.sp.to(1, {z: .5, r: .32});
   const s = PR && PR.el === el ? PR.sp : new Spring(1, x => { s.el.style.scale = x === 1 ? '' : x; });
@@ -7874,6 +7907,96 @@ render = function () {
   if (st && S.view === 'tgrange') { if (!change) $$('.tgst.open').forEach(d => { const id = $1('.tgsthead', d).dataset.v; if (!openSt.has(id)) { const b = $1('.tgstbody', d), h = b.offsetHeight; anim(b, [{height: 0, opacity: 0, paddingBottom: 0}, {height: h + 'px', opacity: 1}], CALM); } }); }
   LAST.open = new Set($$('.tgst.open .tgsthead').map(b => b.dataset.v));
 };
+const GLASS = /Chrome\x2f/.test(navigator.userAgent), GLBAR = 18, GLS = {};
+const glMap = (() => { const memo = {}; return (w, h, px, bez, mag) => {
+  w = Math.max(8, Math.round(w)); h = Math.max(8, Math.round(h)); const key = [w, h, px, bez, mag].join(); if (memo[key]) return memo[key];
+  const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d'), im = g.createImageData(w, h), r = Math.min(w, h) / 2, bz = Math.min(bez, r);
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    const cx = x + .5 - w / 2, cy = y + .5 - h / 2, qx = Math.sign(cx) * Math.max(Math.abs(cx) - (w / 2 - r), 0), qy = Math.sign(cy) * Math.max(Math.abs(cy) - (h / 2 - r), 0), q = Math.hypot(qx, qy) || 1;
+    const t = clamp(1 - (r - q) / bz, 0, 1), k = t * t * (.4 + .6 * t) * px * .23, i = (y * w + x) * 4;
+    im.data[i] = clamp(Math.round(128 + (-qx / q * k - cx * mag) / px * 255), 0, 255); im.data[i + 1] = clamp(Math.round(128 + (-qy / q * k - cy * mag) / px * 255), 0, 255); im.data[i + 2] = 128; im.data[i + 3] = 255;
+  }
+  g.putImageData(im, 0, 0); return memo[key] = c.toDataURL();
+}; })();
+if (GLASS) {
+  const only = ['1 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 0', '0 0 0 0 0 0 1 0 0 0 0 0 0 0 0 0 0 0 1 0', '0 0 0 0 0 0 0 0 0 0 0 0 1 0 0 0 0 0 1 0'];
+  const head = id => `<filter id="${id}" filterUnits="userSpaceOnUse" primitiveUnits="userSpaceOnUse" x="0" y="0" width="100" height="50" color-interpolation-filters="sRGB"><feImage x="0" y="0" width="100" height="50" preserveAspectRatio="none" result="m"/>`;
+  const box = document.createElement('div'); box.setAttribute('aria-hidden', 'true'); box.style.cssText = 'position:absolute;width:0;height:0;overflow:hidden';
+  box.innerHTML = '<svg width="0" height="0">' + head('gl-bar') + '<feDisplacementMap in="SourceGraphic" in2="m" scale="0" xChannelSelector="R" yChannelSelector="G"/></filter>'
+    + ['modsw', 'subtabs'].map(k => head('gl-' + k) + only.map((m, i) => `<feDisplacementMap in="SourceGraphic" in2="m" scale="0" xChannelSelector="R" yChannelSelector="G"/><feColorMatrix values="${m}" result="c${i}"/>`).join('') + '<feBlend in="c0" in2="c1" mode="screen" result="c3"/><feBlend in="c3" in2="c2" mode="screen"/><feGaussianBlur stdDeviation=".45"/></filter>').join('') + '</svg>';
+  document.body.appendChild(box);
+  document.documentElement.classList.add('lgx');
+}
+function glFilter(id, w, h, href, scale){
+  const f = document.getElementById(id); if (!f) return; const im = f.firstElementChild;
+  [f, im].forEach(e => { e.setAttribute('width', w.toFixed(1)); e.setAttribute('height', h.toFixed(1)); });
+  if (im.getAttribute('href') !== href) im.setAttribute('href', href);
+  $$('feDisplacementMap', f).forEach((d, i) => d.setAttribute('scale', (scale * (1 + (i - 1) * .035)).toFixed(2)));
+}
+function glOf(k){
+  if (GLS[k]) return GLS[k];
+  const s = GLS[k] = {k, on: false}, put = () => { if (!s.mute) glDraw(s); };
+  ['l', 'r', 'y', 'h', 'up'].forEach(p => s[p] = new Spring(0, put)); return s;
+}
+function glDraw(s){
+  const sw = s.sw; if (!sw || !sw.isConnected) return;
+  const l = s.l.x, r = Math.max(s.r.x, l + 20), up = clamp(s.up.x, 0, 1.2), w = r - l, thin = clamp((w - s.w0) * .1, 0, 8) * Math.min(up, 1);
+  const pill = $1('.pill', sw), lens = $1('.lens', sw), y = s.y.x, h = s.h.x;
+  pill.style.cssText = `width:${w}px;height:${h}px;transform:translate(${l}px,${y}px);opacity:${clamp(1 - up, 0, 1)}`;
+  const gx = 7 * up, gy = 6 * up - thin / 2, W = w + 2 * gx, H = h + 2 * gy;
+  lens.style.cssText = up < .01 ? 'visibility:hidden' : `visibility:visible;width:${W}px;height:${H}px;transform:translate(${l - gx}px,${y - gy}px);opacity:${clamp(up * 1.6, 0, 1)}`;
+  if (GLASS && up >= .01) glFilter('gl-' + s.k, W, H, glMap(s.w0 + 14, s.h.t + 12, 40, 19, .05), 40 * Math.min(up, 1));
+  const m = (l + r) / 2; let best = null, bd = 1e9;
+  s.btns.forEach(b => { const d = Math.abs(b.offsetLeft + b.offsetWidth / 2 - m) + Math.abs(b.offsetTop - y) * 4; if (d < bd) { bd = d; best = b; } });
+  s.btns.forEach(b => b.classList.toggle('near', b === best)); s.best = best;
+  if (!s.hold && s.up.t === 1 && Math.abs(s.l.x - s.l.t) < 3 && Math.abs(s.r.x - s.r.t) < 3 && s.up.x > .8) s.up.to(0, {z: 1, r: .38});
+}
+function glTo(s, x, w, y, h, snap){
+  s.w0 = w;
+  if (snap) { s.mute = true; s.l.set(x); s.r.set(x + w); s.y.set(y); s.h.set(h); s.up.set(0); s.mute = false; glDraw(s); return; }
+  const c = (s.l.x + s.r.x) / 2, d = x + w / 2 - c, near = Math.abs(d) < 2, fwd = {z: .78, r: .3}, back = {z: .82, r: .46};
+  s.l.to(x, d > 0 ? back : fwd); s.r.to(x + w, d > 0 ? fwd : back); s.y.to(y, {z: .85, r: .34}); s.h.to(h, {z: 1, r: .3});
+  if (!near || s.hold) s.up.to(1, {z: .8, r: .22}); else glDraw(s);
+}
+const glBtn = (s, b, snap) => glTo(s, b.offsetLeft, b.offsetWidth, b.offsetTop, b.offsetHeight, snap);
+function glSync(snap){
+  const bar = $1('#app .tbar'); if (!bar) { Object.values(GLS).forEach(s => { s.on = false; s.sw = null; }); return; }
+  ['modsw', 'subtabs'].forEach(k => {
+    const s = glOf(k), sw = $1('#app .' + k), on = $1('[aria-selected="true"]', sw); if (!on) return;
+    const sig = k === 'subtabs' ? S.tmod : ''; s.sw = sw; s.btns = $$('button', sw);
+    const jump = snap || !s.on || s.sig !== sig; s.sig = sig; s.on = true;
+    if (jump || s.l.t !== on.offsetLeft || s.r.t !== on.offsetLeft + on.offsetWidth || s.y.t !== on.offsetTop) glBtn(s, on, jump); else glDraw(s);
+  });
+  const sw = $1('.modsw', bar); if (GLASS) glFilter('gl-bar', sw.offsetWidth, sw.offsetHeight, glMap(sw.offsetWidth, sw.offsetHeight, 2 * GLBAR, 16, 0), 2 * GLBAR);
+  $1('#app .tpage').style.paddingTop = bar.offsetHeight + 14 + 'px';
+}
+slidePill = () => {};   // app.html の動きのかわり
+const render1 = render;
+render = function () { render1(); if (S.mode === 'teacher') glSync(); };
+addEventListener('resize', () => { if (S.mode === 'teacher') glSync(true); });
+if (document.fonts) document.fonts.ready.then(() => { if (S.mode === 'teacher') glSync(true); });
+let GD = null, glSkip = 0;
+document.addEventListener('pointerdown', e => {
+  const sw = e.target.closest('.lgsw'), b = e.target.closest('.lgsw button'); if (!b || e.button || GD) return;
+  const s = GLS[sw.classList.contains('modsw') ? 'modsw' : 'subtabs']; if (!s || s.sw !== sw) return;
+  GD = {s, b, id: e.pointerId, x: e.clientX, y: e.clientY}; s.hold = true; if (typeof ghostTo === 'function') ghostTo(sw, null); glBtn(s, b);
+});
+document.addEventListener('pointermove', e => {
+  if (!GD || e.pointerId !== GD.id) return; const s = GD.s;
+  if (!GD.drag) { if (Math.abs(e.clientX - GD.x) < 6 || Math.abs(e.clientX - GD.x) < Math.abs(e.clientY - GD.y)) return; GD.drag = true; }
+  const q = s.sw.getBoundingClientRect(), row = s.btns.filter(b => Math.abs(b.offsetTop - s.y.t) < 4), z = row[row.length - 1], w = s.best ? s.best.offsetWidth : s.w0;
+  const lo = row[0].offsetLeft, hi = z.offsetLeft + z.offsetWidth - w, x = e.clientX - q.left - w / 2;
+  glTo(s, x < lo ? lo - rubber(lo - x, 60) : x > hi ? hi + rubber(x - hi, 60) : x, w, s.y.t, s.h.t);
+});
+const glUp = (e, off) => {
+  if (!GD || e.pointerId !== GD.id) return; const {s, b, drag} = GD; GD = null; s.hold = false;
+  const on = $1('[aria-selected="true"]', s.sw), under = document.elementFromPoint(e.clientX, e.clientY);
+  if (!off && drag) { const m = (s.l.t + s.r.t) / 2, best = s.btns.filter(x => Math.abs(x.offsetTop - s.y.t) < 4).sort((p, q) => Math.abs(p.offsetLeft + p.offsetWidth / 2 - m) - Math.abs(q.offsetLeft + q.offsetWidth / 2 - m))[0]; glSkip = performance.now(); if (best === on) glBtn(s, on); else { glBtn(s, best); best.click(); } }
+  else if (off || !b.contains(under)) glBtn(s, on);
+  else glBtn(s, b);   // ふつうに押したとき：このあとの click で選ばれる
+};
+document.addEventListener('pointerup', e => glUp(e, false)); document.addEventListener('pointercancel', e => glUp(e, true));
+document.addEventListener('click', e => { if (e.isTrusted && e.detail && performance.now() - glSkip < 80 && e.target.closest('.lgsw')) { e.stopPropagation(); e.preventDefault(); } }, true);
 document.addEventListener('scroll', e => { if (e.target.classList && e.target.classList.contains('page')) { const b = $1('#app .topbar'); if (b && e.target.closest('#app')) b.classList.toggle('scrolled', e.target.scrollTop > 46); } }, true);
 </script>
 <script>
@@ -7883,6 +8006,8 @@ vTeacherLogin = () => vTeacherLogin0().replace('先生は全員、すべての�
 ACT.demoTeacher = () => { S.mode = 'teacher'; render(); };
 ACT.demoStudent = () => { S.mode = 'student'; S.view = 'login'; render(); };
 
+const vTeacherDemo0 = vTeacher;
+vTeacher = () => vTeacherDemo0().replace(/<a class="btn2" href=[^>]*>生徒のデモ画面を開く<.a>/, '<button class="btn2" data-act="demoStudent">生徒のデモ画面を開く</button>');
 </script>
 <script>
 if (BOOT.page === 'teacher') S.mode = 'teacher';
