@@ -1028,6 +1028,7 @@ td{border-color:var(--line)}
 .nkey.glass.pressing{background:rgba(255,255,255,.72)}
 .lgcap,.lgdemo{color:var(--ink)}
 #liquid{position:fixed;inset:0;width:100%;height:100%;z-index:70}#ghost.liq{z-index:71}
+.lgl h1 .lgsub{display:block;font-size:.62em;margin-top:6px}
 .lgw.one{grid-template-columns:1fr!important}.lgcap.one{grid-template-columns:1fr}.lgw.one .wi{font-size:1.25rem;margin:0 4%;overflow:hidden;text-overflow:ellipsis}.lgin #terr{min-height:1.6em;margin:2px 0;font-size:.88rem;color:var(--ink)}
 .orb.tw{--a:100%;--o1:#FFFFFF;--o2:#F1F1F4;width:46vh;height:46vh;left:calc(50% - 55vh);top:9vh}.orb.tg{--a:70%;--o1:#DADADF;--o2:#B4B4BC;width:56vh;height:56vh;left:calc(50% + 1vh);top:22vh}.orb.tb{--a:82%;--o1:#6FB1FF;--o2:#0A6CF0;width:19vh;height:19vh;left:calc(50% - 26vh);top:71vh}
 .orb.tw,.orb.tg,.orb.tb{box-shadow:inset 0 0 0 1px rgba(255,255,255,.4),inset 0 2px 5px rgba(255,255,255,.7),inset 0 -14px 34px rgba(255,255,255,.2),0 0 0 .5px rgba(0,0,0,.04),0 20px 60px rgba(0,0,0,.08)}
@@ -7832,7 +7833,7 @@ vTeacherLogin = function () {
   const cur = TEACHERS.find(t => t.id === tLast) || TEACHERS[0], key = n => `<button class="nkey glass" data-act="uiKey" data-v="${n}">${n}</button>`, del = `<button class="nkey kd" data-act="uiKey" data-v="del" aria-label="1文字消す">${ic('del')}</button>`;
   return `<div class="page lg"><div class="lgorbs" aria-hidden="true"><i class="orb tw"></i><i class="orb tg"></i><i class="orb tb"></i></div><div class="lgin">
     <div class="lgl">
-    <h1>先生ログイン</h1>
+    <h1>高校英語アプリ<span class="lgsub">先生ログイン</span></h1>
     <div class="lgcap one" aria-hidden="true"><span>先生ID</span></div>
     <div class="wheels lgw one"><div class="wband" aria-hidden="true"></div>${wheelHtml('whT', TEACHERS.map(tName), tName(cur), '先生ID')}</div>
     <div hidden><select id="tid">${TEACHERS.map(t => `<option value="${esc(t.id)}" ${t === cur ? 'selected' : ''}>${esc(t.id)}</option>`).join('')}</select></div></div>
