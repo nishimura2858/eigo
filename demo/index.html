@@ -1028,13 +1028,12 @@ td{border-color:var(--line)}
 .nkey.glass.pressing{background:rgba(255,255,255,.72)}
 .lgcap,.lgdemo{color:var(--ink)}
 .lgw.one{grid-template-columns:1fr!important}.lgcap.one{grid-template-columns:1fr}.lgw.one .wi{font-size:1.25rem;margin:0 4%;overflow:hidden;text-overflow:ellipsis}.lgin #terr{min-height:1.6em;margin:2px 0;font-size:.88rem;color:var(--ink)}
-.dots{flex-wrap:wrap}
-.orb.tw{--a:100%;--o1:#FFFFFF;--o2:#F1F1F4;width:46vh;height:46vh;left:calc(50% - 55vh);top:9vh}.orb.tg{--a:70%;--o1:#DADADF;--o2:#B4B4BC;width:56vh;height:56vh;left:calc(50% + 1vh);top:22vh}.orb.tk{--a:82%;--o1:#7A7A82;--o2:#2E2E33;width:19vh;height:19vh;left:calc(50% - 26vh);top:71vh}
-.orb.tw,.orb.tg,.orb.tk{box-shadow:inset 0 0 0 1px rgba(255,255,255,.4),inset 0 2px 5px rgba(255,255,255,.7),inset 0 -14px 34px rgba(255,255,255,.2),0 0 0 .5px rgba(0,0,0,.04),0 20px 60px rgba(0,0,0,.08)}
-@media (orientation:portrait){.orb.tw{width:58vw;height:58vw;left:-6vw;top:5vh}.orb.tg{width:76vw;height:76vw;left:36vw;top:35vh}.orb.tk{width:22vw;height:22vw;left:4vw;top:84vh}}
-@media (min-width:600px) and (orientation:portrait){.orb.tw{width:42vw;height:42vw;left:12vw;top:12vh}.orb.tg{width:54vw;height:54vw;left:40vw;top:36vh}.orb.tk{width:18vw;height:18vw;left:14vw;top:72vh}}
-@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .orb.tw{--o1:#A5A5AC;--o2:#6C6C73}:root:not([data-theme=light]) .orb.tg{--o1:#77777E;--o2:#48484D}:root:not([data-theme=light]) .orb.tk{--o1:#55555B;--o2:#232326}}
-:root[data-theme=dark] .orb.tw{--o1:#A5A5AC;--o2:#6C6C73}:root[data-theme=dark] .orb.tg{--o1:#77777E;--o2:#48484D}:root[data-theme=dark] .orb.tk{--o1:#55555B;--o2:#232326}
+.orb.tw{--a:100%;--o1:#FFFFFF;--o2:#F1F1F4;width:46vh;height:46vh;left:calc(50% - 55vh);top:9vh}.orb.tg{--a:70%;--o1:#DADADF;--o2:#B4B4BC;width:56vh;height:56vh;left:calc(50% + 1vh);top:22vh}.orb.tb{--a:82%;--o1:#6FB1FF;--o2:#0A6CF0;width:19vh;height:19vh;left:calc(50% - 26vh);top:71vh}
+.orb.tw,.orb.tg,.orb.tb{box-shadow:inset 0 0 0 1px rgba(255,255,255,.4),inset 0 2px 5px rgba(255,255,255,.7),inset 0 -14px 34px rgba(255,255,255,.2),0 0 0 .5px rgba(0,0,0,.04),0 20px 60px rgba(0,0,0,.08)}
+@media (orientation:portrait){.orb.tw{width:58vw;height:58vw;left:-6vw;top:5vh}.orb.tg{width:76vw;height:76vw;left:36vw;top:35vh}.orb.tb{width:22vw;height:22vw;left:4vw;top:84vh}}
+@media (min-width:600px) and (orientation:portrait){.orb.tw{width:42vw;height:42vw;left:12vw;top:12vh}.orb.tg{width:54vw;height:54vw;left:40vw;top:36vh}.orb.tb{width:18vw;height:18vw;left:14vw;top:72vh}}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .orb.tw{--o1:#A5A5AC;--o2:#6C6C73}:root:not([data-theme=light]) .orb.tg{--o1:#77777E;--o2:#48484D}:root:not([data-theme=light]) .orb.tb{--o1:#5A9CF2;--o2:#0A55BE}}
+:root[data-theme=dark] .orb.tw{--o1:#A5A5AC;--o2:#6C6C73}:root[data-theme=dark] .orb.tg{--o1:#77777E;--o2:#48484D}:root[data-theme=dark] .orb.tb{--o1:#5A9CF2;--o2:#0A55BE}
 .acts{position:relative}[data-view=menu] .page{overflow-x:clip;scrollbar-gutter:stable}
 .act{position:relative;z-index:1;isolation:isolate;background:none;transition:box-shadow .25s;
   box-shadow:inset 1.5px 2px 1.5px rgba(255,255,255,.95),inset -1.5px -2px 1.5px rgba(255,255,255,.6),inset 0 0 0 1px rgba(255,255,255,.4),0 0 0 .5px rgba(0,0,0,.06),0 14px 34px rgba(0,0,0,.1)}
@@ -1181,7 +1180,9 @@ function bootData_(page) {
   if (page === 'teacher') {
     const ts = rows_('先生').filter(r => String(r[0]).trim());
     boot.teachers = ts.map(r => ({id: String(r[0]).trim(), name: String(r[1]).trim()}));
-    boot.tpin4 = ts.length > 0 && ts.every(r => /^[0-9]{4}$/.test(z2h_(r[2])));
+    const ps = ts.map(r => z2h_(r[2])).filter(Boolean);
+    boot.tpinLen = ps.reduce((m, p) => Math.max(m, p.length), 0);
+    boot.tpinSame = ps.length > 0 && ps.every(p => /^[0-9]+$/.test(p) && p.length === boot.tpinLen);
   }
   return boot;
 }
@@ -7822,22 +7823,22 @@ function okShow(done){
 ACT.uiKey = b => { const p = $1('#lp'); if (LG.busy) return; if (!p) { tKey(b.dataset.v); return; } $1('#lerr').textContent = ''; p.value = b.dataset.v === 'del' ? p.value.slice(0, -1) : (p.value + b.dataset.v).slice(0, 4); dotsUp(); };
 document.addEventListener('input', e => { if (e.target.id === 'lp') { $1('#lerr').textContent = ''; dotsUp(); } if (e.target.id === 'tp') { $1('#terr').textContent = ''; tDots(); } });
 
-const T4 = !!BOOT.tpin4, TPW = '暗証番号' + (T4 ? '（4桁）' : ''), tName = t => `${t.id}　${t.name}`;
+const TPL = BOOT.tpinLen || 4, TSAME = !!BOOT.tpinSame, TPW = '暗証番号' + (TSAME ? `（${TPL}桁）` : ''), tName = t => `${t.id}　${t.name}`;
 let TLOGIN_NOTE = () => '<p class="lgdemo">先生は全員、すべてのクラスの記録を見られます。</p>', tLast = '';
 const vTeacherLogin1 = vTeacherLogin;
 vTeacherLogin = function () {
   if (!TEACHERS.length) return vTeacherLogin1();
   const cur = TEACHERS.find(t => t.id === tLast) || TEACHERS[0], key = n => `<button class="nkey glass" data-act="uiKey" data-v="${n}">${n}</button>`, del = `<button class="nkey kd" data-act="uiKey" data-v="del" aria-label="1文字消す">${ic('del')}</button>`;
-  return `<div class="page lg"><div class="lgorbs" aria-hidden="true"><i class="orb tw"></i><i class="orb tg"></i><i class="orb tk"></i></div><div class="lgin">
+  return `<div class="page lg"><div class="lgorbs" aria-hidden="true"><i class="orb tw"></i><i class="orb tg"></i><i class="orb tb"></i></div><div class="lgin">
     <div class="lgl">
     <h1>先生ログイン</h1>
     <div class="lgcap one" aria-hidden="true"><span>先生ID</span></div>
     <div class="wheels lgw one"><div class="wband" aria-hidden="true"></div>${wheelHtml('whT', TEACHERS.map(tName), tName(cur), '先生ID')}</div>
     <div hidden><select id="tid">${TEACHERS.map(t => `<option value="${esc(t.id)}" ${t === cur ? 'selected' : ''}>${esc(t.id)}</option>`).join('')}</select></div></div>
     <div class="lgr">
-    <label class="lgpw"><span>${TPW}</span><input id="tp" type="password" ${T4 ? 'inputmode="none" maxlength="4"' : 'maxlength="20"'} autocomplete="off"><span class="dots" aria-hidden="true"><i></i><i></i><i></i><i></i></span></label>
+    <label class="lgpw"><span>${TPW}</span><input id="tp" type="password" ${TSAME ? 'inputmode="none"' : ''} maxlength="${TPL}" autocomplete="off"><span class="dots" aria-hidden="true">${'<i></i>'.repeat(TPL)}</span></label>
     <p class="ng" id="terr" role="alert"></p>
-    <div class="keys9">${[1, 2, 3, 4, 5, 6, 7, 8, 9].map(key).join('')}${T4 ? '<span></span>' : del}${key(0)}${T4 ? del : `<button class="nkey kd" data-act="tlogin" aria-label="ログイン">${ic('next')}</button>`}</div>${T4 ? '<button data-act="tlogin" hidden></button>' : ''}
+    <div class="keys9">${[1, 2, 3, 4, 5, 6, 7, 8, 9].map(key).join('')}${TSAME ? '<span></span>' : del}${key(0)}${TSAME ? del : `<button class="nkey kd" data-act="tlogin" aria-label="ログイン">${ic('next')}</button>`}</div>${TSAME ? '<button data-act="tlogin" hidden></button>' : ''}
     ${TLOGIN_NOTE()}</div>
   </div></div>`;
 };
@@ -7845,10 +7846,8 @@ function tWheel(){ const w = $1('#whT'); if (w) wheelInit(w, v => { const t = TE
 function tKey(k){ const p = $1('#tp'); if (!p) return; $1('#terr').textContent = ''; p.value = k === 'del' ? p.value.slice(0, -1) : (p.value + k).slice(0, p.maxLength); tDots(); }
 function tDots(){
   const n = $1('#tp').value.length, box = $1('.dots');
-  while (box.children.length < Math.max(4, n)) box.appendChild(document.createElement('i'));
-  while (box.children.length > Math.max(4, n)) box.lastChild.remove();
   $$('i', box).forEach((d, i) => { const on = i < n; if (on !== d.classList.contains('on')) { d.classList.toggle('on', on); if (on) anim(d, [{scale: .3}, {scale: 1}], POP); } });
-  if (T4 && n === 4 && !LG.busy) ACT.tlogin();
+  if (n >= TPL && !LG.busy) ACT.tlogin();
 }
 const tlogin0 = ACT.tlogin;
 ACT.tlogin = () => {
