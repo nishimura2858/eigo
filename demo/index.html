@@ -6889,7 +6889,7 @@ function tDemo(){
         <div><b>${no}人目の人</b><small class="muted">（${nth === 1 ? 'はじめて' : nth + '回目'}・${esc(dev)}）</small>が${esc(page)}画面を開き${lg ? `、${esc(lg)}でログインし` : ''}、<b>${minText(sec)}</b>使いました
         <div class="note">${fmtDT(t0)}〜${fmtDT(t1).replace(/^.*）/, '')}</div></div></li>`).join('')}</ul>` : '<p class="muted">まだだれも来ていません。</p>'}
     </div>
-    <p class="note" style="margin-top:12px">デモ版（データはすべて架空・毎晩元に戻る）を開いた記録です。「人」は端末のブラウザごとに数えます（同じ人でもパソコンとスマホで開けば2人、ブラウザのデータを消したり、プライベートブラウズで開いたりすると新しい人）。氏名やメールアドレスは記録しません。使った時間は、画面を開いていて1分以内に操作があった時間だけで、2分ごとに送るので少し短めに出ます。</p>`;
+    <p class="note" style="margin-top:12px">デモ版（データはすべて架空・毎晩元に戻る）を開いた記録です。「人」は端末のブラウザごとに数えます（同じ人でもパソコンとスマホで開けば2人、ブラウザのデータを消したり、プライベートブラウズで開いたりすると新しい人）。先生画面の「生徒のデモ画面を開く」から開いた端末は、そのあとふつうに開いても数えません。氏名やメールアドレスは記録しません。使った時間は、画面を開いていて1分以内に操作があった時間だけで、2分ごとに送るので少し短めに出ます。</p>`;
 }
 function setAll(d){
   records.length = 0; spRecords.length = 0; ALL_W.length = 0; ALL_SP.length = 0;
@@ -8219,6 +8219,10 @@ else homeAsk();   // 入口ページが覚えているクラス・番号を聞�
 /* 訪問の記録：端末のブラウザに覚えさせた乱数・画面の種類・使った時間・端末の種類だけを送る（氏名や入力した内容は送らない） */
 (() => {
   if (location.hostname !== 'nishimura2858.github.io') return;
+  /* 先生画面から開いた端末（?from=teacher）は数えない。覚えておき、次にふつうに開いたときも数えない */
+  let own = new URLSearchParams(location.search).get('from') === 'teacher';
+  try { if (own) localStorage.setItem('demo_own', '1'); else own = !!localStorage.getItem('demo_own'); } catch (_) {}
+  if (own) return;
   const rid = () => Math.random().toString(36).slice(2, 12) + Date.now().toString(36);
   let vid = '';
   try { vid = localStorage.getItem('demo_vid') || ''; if (!vid) { vid = rid(); localStorage.setItem('demo_vid', vid); } } catch (_) { vid = rid(); }
