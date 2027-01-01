@@ -8178,16 +8178,30 @@ const backCss = document.createElement('style'); backCss.textContent = `#tback{d
 .tdemo{color:var(--accent)}.lgl h1 .tdemo{display:block;font-size:.62em;margin-top:6px;color:inherit}.tback #tback{display:inline-flex}.tback #app .topbar>:first-child{margin-left:176px}
 @media (max-width:760px){#tback{padding:0 13px 0 9px;font-size:.85rem}.tback #app .topbar{padding-top:calc(max(14px,env(safe-area-inset-top)) + 52px)!important}.tback #app .topbar>:first-child{margin-left:0}.tback #app :is(.page:not(.lg),.split){padding-top:136px!important}}`; document.head.appendChild(backCss);
 const demoStudent0 = ACT.demoStudent;
-ACT.demoStudent = () => { if (S.teacher) fromTeacher = 'here'; demoStudent0(); };
+ACT.demoStudent = () => { if (S.teacher) { fromTeacher = 'here'; typeDemo = true; } demoStudent0(); };
 ACT.demoBack = () => {
   if (fromTeacher === 'tab') { window.close(); setTimeout(() => toast('このタブを閉じると、先生画面に戻れます', 4000), 400); return; }
   if ('speechSynthesis' in window) speechSynthesis.cancel();
   callServer('getTeacherData', S.teacher.token).then(d => { S.mode = 'teacher'; setAll(d); render(); });
 };
+let typeDemo = !!fromTeacher;
+const typeStop = e => { if (e.isTrusted) typeDemo = false; };
+['pointerdown', 'keydown'].forEach(t => document.addEventListener(t, typeStop, true));
+const typeKey = i => {
+  const b = $1('#app .nkey[data-v="' + '1234'[i] + '"]');
+  if (!typeDemo || !b || !$1('#lp') || LG.busy) return;
+  if (document.hidden) { setTimeout(() => typeKey(i), 200); return; }   // 別のタブを見ているあいだは待つ
+  if (i === 3) typeDemo = false;
+  anim(b, [{transform: 'none', background: 'var(--accent)', color: '#fff'}, {transform: 'scale(.86)', background: 'var(--accent)', color: '#fff', offset: .3}, {transform: 'none'}], {duration: 260, easing: 'ease-out'});
+  ACT.uiKey(b);
+  if (i < 3) setTimeout(() => typeKey(i + 1), 110);
+};
+let typeWait = 0;
 const renderDemo0 = render;
 render = function () {
   renderDemo0(); const on = S.mode === 'student' && !!fromTeacher;
   document.documentElement.classList.toggle('tback', on);
+  if (on && typeDemo && S.view === 'login') { clearTimeout(typeWait); typeWait = setTimeout(() => { if ($1('#lp') && !$1('#lp').value) typeKey(0); }, 650); }
   if (on) $$('#app .lgl h1, #app .cap.ttl').forEach(t => { if (!$1('.tdemo', t)) t.insertAdjacentHTML('beforeend', '<span class="tdemo">（生徒用デモ）</span>'); });
 };
 </script>
